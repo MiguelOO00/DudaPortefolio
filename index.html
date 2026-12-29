@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>z0mbifi3d</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #a420e8 url(leopardo.jpg) 0 0 / 420px repeat; }
+  canvas { display: block; touch-action: none; }
+  #estado { position: fixed; left: 12px; bottom: 12px; padding: 6px 10px; background: #000; color: #6dff2a; font: 14px Verdana, sans-serif; }
+
+  /* letra de marcador, como as tags dela; */
+  @font-face { font-family: Marcador; src: url(fontes/marker.woff2) format("woff2"); }
+
+  /* setas desenhadas por cima do urso; não apanham cliques; */
+  #setas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #setas path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* etiquetas escritas à mão que dizem o que abre cada parte; */
+  .etiqueta { position: fixed; left: 0; top: 0; padding: 0; border: 0; background: none; color: #fff; font: 30px/1 Marcador, "Comic Sans MS", cursive; white-space: nowrap; cursor: pointer;
+    text-shadow: -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000, 3px 3px 0 #000, 0 3px 0 #000, 0 -3px 0 #000, 3px 0 0 #000, -3px 0 0 #000;
+    transition: color 0.15s, scale 0.15s; animation: abanar 2.4s ease-in-out infinite; }
+  .etiqueta:nth-of-type(2) { animation-delay: -1.2s; }
+  .etiqueta.ativa { color: #7cff3a; scale: 1.15; }
+  @keyframes abanar { 50% { rotate: 3deg; } }
+
+  /* dica pequena em baixo, para quem não sabe que pode rodar o urso; */
+  #dica { position: fixed; left: 50%; bottom: 14px; translate: -50% 0; padding: 4px 10px; background: #000; color: #fff; font: 13px Verdana, sans-serif; white-space: nowrap; }
+  @media (max-width: 600px) { .etiqueta { font-size: 22px; } }
+</style>
+</head>
+<body>
+<div id="estado">A carregar o urso…</div>
+<svg id="setas"></svg>
+<button class="etiqueta" data-parte="cabeca" hidden>sobre mim</button>
+<button class="etiqueta" data-parte="bracoDir" hidden>portefólio</button>
+<div id="dica">clica no urso · arrasta para o rodar</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+//para onde leva cada parte do urso;
+const destinos = {
+  cabeca: 'perfil.html',
+  bracoDir: 'portefolio.html'
+};
+
+const estado = document.getElementById('estado');
+
+//renderer com fundo transparente, para se ver o leopardo por trás;
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+} catch (e) {
+  //se o navegador não tiver 3D, mostra os links das páginas em vez do urso;
+  estado.innerHTML = 'O teu navegador não mostra 3D. <a href="perfil.html" style="color:#fff">Sobre mim</a> · <a href="portefolio.html" style="color:#fff">Portefólio</a>';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const cena = new THREE.Scene();
+cena.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+const luz = new THREE.DirectionalLight(0xffffff, 2);
+luz.position.set(-2, 4, 4);
+cena.add(luz);
+
+const camara = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 50);
+camara.position.set(-0.3, 1.6, innerHeight > innerWidth ? 9 : 7);
+
+//controlos para rodar o urso com o rato ou com o dedo;
+const controlos = new OrbitControls(camara, renderer.domElement);
+controlos.target.set(-0.3, 1.15, 0);
+controlos.enableDamping = true;
+controlos.enablePan = false;
+
+addEventListener('resize', () => {
+  camara.aspect = innerWidth / innerHeight;
+  camara.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+//carrega o modelo do urso; se falhar, mostra o erro no ecrã;
+let urso = null;
+const centros = {};
+const etiquetas = [...document.querySelectorAll('.etiqueta')];
+const setas = document.getElementById('setas');
+//o modelo está comprimido (meshopt) para carregar mais depressa; o decoder desfaz a compressão;
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('urso.glb',
+  g => {
+    urso = g.scene;
+    cena.add(urso);
+    estado.remove();
+    //cada peça fica com o seu próprio material, para só a parte apontada brilhar;
+    urso.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.userData.destino = parteDe(o); } });
+    //o centro de cada parte clicável serve para pôr a etiqueta e a seta;
+    for (const parte in destinos) {
+      const caixa = new THREE.Box3();
+      urso.traverse(o => { if (o.isMesh && o.userData.destino === parte) caixa.expandByObject(o); });
+      centros[parte] = caixa.getCenter(new THREE.Vector3());
+    }
+    centros.corpo = new THREE.Box3().setFromObject(urso).getCenter(new THREE.Vector3());
+    etiquetas.forEach(b => b.hidden = false);
+  },
+  p => { if (p.total) estado.textContent = 'A carregar o urso… ' + Math.round(p.loaded / p.total * 100) + '%'; },
+  e => { estado.textContent = 'Erro ao carregar o urso.glb'; console.error(e); }
+);
+
+//descobre em que parte do urso se clicou, subindo pelos pais da peça;
+function parteDe(o) {
+  while (o) {
+    if (destinos[o.name]) return o.name;
+    if (destinos[o.userData.parte]) return o.userData.parte;
+    o = o.parent;
+  }
+  return null;
+}
+
+const raio = new THREE.Raycaster();
+const rato = new THREE.Vector2();
+
+function apanhar(e) {
+  if (!urso) return null;
+  rato.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  raio.setFromCamera(rato, camara);
+  const h = raio.intersectObject(urso, true)[0];
+  return h ? parteDe(h.object) : null;
+}
+
+//acende a parte apontada com um brilho verde e a etiqueta dela;
+let acesa = null;
+function acender(parte) {
+  if (parte === acesa || !urso) return;
+  acesa = parte;
+  urso.traverse(o => { if (o.isMesh) o.material.emissive.setHex(o.userData.destino && o.userData.destino === parte ? 0x2c6a10 : 0x000000); });
+  etiquetas.forEach(b => b.classList.toggle('ativa', b.dataset.parte === parte));
+}
+
+//o cursor muda para a mão quando passa por uma parte clicável;
+renderer.domElement.addEventListener('pointermove', e => {
+  const parte = apanhar(e);
+  renderer.domElement.style.cursor = parte ? 'pointer' : 'grab';
+  acender(parte);
+});
+
+//as etiquetas também se podem clicar, e acendem a parte quando o rato passa por cima;
+etiquetas.forEach(b => {
+  b.addEventListener('click', () => abrirParte(b.dataset.parte));
+  b.addEventListener('pointerenter', () => acender(b.dataset.parte));
+  b.addEventListener('pointerleave', () => acender(null));
+});
+
+//passa um ponto 3D para píxeis do ecrã;
+function noEcra(v) {
+  const p = v.clone().project(camara);
+  return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight];
+}
+
+//põe cada etiqueta ao lado da sua parte, virada para fora, e desenha uma seta torta até lá;
+function colocarEtiquetas() {
+  if (!centros.corpo) return;
+  const [cx] = noEcra(centros.corpo);
+  let caminhos = '';
+  etiquetas.forEach(b => {
+    const [px, py] = noEcra(centros[b.dataset.parte]);
+    const lado = px < cx ? -1 : 1;
+    const longe = Math.min(innerWidth * 0.16, 190);
+    const estreito = innerWidth < 600;
+    const w = b.offsetWidth, h = b.offsetHeight;
+    //no telemóvel a etiqueta do braço vai para baixo do braço, para caber no ecrã;
+    const cima = b.dataset.parte === 'cabeca';
+    let ly = cima ? py - longe * 0.7 : py + (estreito ? 150 : longe * 0.15);
+    let x = lado < 0 ? px + lado * longe - w : px + lado * longe;
+    x = Math.max(8, Math.min(innerWidth - w - 8, x));
+    b.style.translate = x + 'px ' + (ly - h / 2) + 'px';
+    //a seta parte do lado da etiqueta virado para o urso e faz uma curva até perto da parte;
+    const ax = lado < 0 ? x + w : x, ay = ly + h * 0.6, bx = px + lado * 18, by = py;
+    const mx = (ax + bx) / 2 + lado * 10, my = Math.max(ay, by) + 30;
+    const d = `M${ax},${ay} Q${mx},${my} ${bx},${by} M${bx},${by} l${lado * 4},${-16} M${bx},${by} l${lado * 18},${-4}`;
+    caminhos += `<path d="${d}" stroke="#000" stroke-width="9"/><path d="${d}" stroke="${b.classList.contains('ativa') ? '#7cff3a' : '#fff'}" stroke-width="4"/>`;
+  });
+  setas.innerHTML = caminhos;
+}
+
+//um toque sem arrastar conta como clique e abre a página dessa parte;
+let inicio = null;
+renderer.domElement.addEventListener('pointerdown', e => { inicio = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!inicio || Math.hypot(e.clientX - inicio[0], e.clientY - inicio[1]) > 6) return;
+  const parte = apanhar(e);
+  if (parte) abrirParte(parte);
+});
+
+//ao abrir uma parte: ela dá um salto e a câmara aproxima-se antes de mudar de página;
+let aAbrir = null;
+function abrirParte(parte) {
+  if (aAbrir) return;
+  aAbrir = { parte, t0: performance.now(), alvo: centros[parte].clone(), deCam: camara.position.clone(), deAlvo: controlos.target.clone() };
+  controlos.enabled = false;
+  acender(parte);
+  setTimeout(() => { location.href = destinos[parte]; }, 700);
+}
+
+//ao voltar atrás no navegador, a página pode vir da memória com a câmara ainda perto e os cliques desligados; repõe tudo;
+addEventListener('pageshow', e => {
+  if (!e.persisted || !aAbrir) return;
+  camara.position.copy(aAbrir.deCam);
+  controlos.target.copy(aAbrir.deAlvo);
+  urso.traverse(o => { if (o.isMesh && o.userData.y0 !== undefined) o.position.y = o.userData.y0; });
+  aAbrir = null;
+  controlos.enabled = true;
+  acender(null);
+});
+
+//anima o salto da parte e a aproximação da câmara, a cada imagem;
+function animarAbertura() {
+  if (!aAbrir) return;
+  const t = Math.min(1, (performance.now() - aAbrir.t0) / 900);
+  const suave = t * t * (3 - 2 * t);
+  //a parte sobe um bocadinho e volta, como se o urso reagisse ao clique;
+  const salto = 0.1 * Math.sin(Math.min(1, t * 2.2) * Math.PI);
+  urso.traverse(o => {
+    if (!o.isMesh || o.userData.destino !== aAbrir.parte) return;
+    if (o.userData.y0 === undefined) o.userData.y0 = o.position.y;
+    o.position.y = o.userData.y0 + salto / (o.parent ? o.parent.getWorldScale(new THREE.Vector3()).y : 1);
+  });
+  controlos.target.lerpVectors(aAbrir.deAlvo, aAbrir.alvo, suave);
+  const perto = aAbrir.alvo.clone().add(aAbrir.deCam.clone().sub(aAbrir.alvo).multiplyScalar(0.55));
+  camara.position.lerpVectors(aAbrir.deCam, perto, suave);
+}
+
+renderer.setAnimationLoop(() => {
+  animarAbertura();
+  controlos.update();
+  renderer.render(cena, camara);
+  colocarEtiquetas();
+});
+</script>
+</body>
+</html>

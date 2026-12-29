@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>z0mbifi3d · portefólio</title>
+<style>
+  /* fundo roxo muito escuro, para o livro sobressair; */
+  html, body { margin: 0; height: 100%; }
+  /* no telemóvel, 100dvh é a altura visível sem a barra do navegador; */
+  body { height: 100dvh; }
+  body { display: flex; flex-direction: column; background: #12001a; color: #eee; font: 14px Verdana, Arial, sans-serif; overflow: hidden; }
+
+  .topo { display: flex; justify-content: space-between; padding: 10px 16px; }
+  .topo a { color: #bbb; text-decoration: none; }
+  .topo a:hover { color: #fff; }
+
+  /* zona do livro, com as setas grandes dos lados; */
+  .zona { position: relative; flex: 1; display: grid; place-items: center; min-height: 0; padding: 0 70px; }
+  #livro { box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); }
+  .seta { position: absolute; top: 50%; transform: translateY(-50%); width: 60px; height: 90px; border: 0; background: none; color: #fff; font: 70px/1 Arial, sans-serif; cursor: pointer; }
+  .seta:disabled { opacity: 0.2; cursor: default; }
+  .seta.esq { left: 6px; }
+  .seta.dir { right: 6px; }
+
+  /* cada página é uma imagem que enche a folha toda; */
+  .pagina { background: #fff; }
+  .pagina img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* barra de baixo com o número das páginas e a barra de progresso; */
+  .barra { display: flex; align-items: center; gap: 20px; margin: 12px auto 16px; padding: 14px 24px; width: min(760px, calc(100% - 32px)); box-sizing: border-box; background: #000; border: 2px solid #7cff3a; border-radius: 0; }
+  .barra b { min-width: 90px; font-size: 22px; font-weight: normal; }
+  .barra input { flex: 1; accent-color: #7cff3a; }
+
+  @media (max-width: 600px) {
+    .zona { padding: 0 8px; }
+    .seta { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topo">
+  <a href="index.html">‹ voltar ao urso</a>
+  <a href="perfil.html#mensagem">marcar tattoo ›</a>
+</div>
+
+<div class="zona">
+  <button class="seta esq" id="ant" aria-label="Página anterior">‹</button>
+  <div id="livro"></div>
+  <button class="seta dir" id="seg" aria-label="Página seguinte">›</button>
+</div>
+
+<div class="barra">
+  <b id="contador">1 / 20</b>
+  <input type="range" id="progresso" min="0" max="19" value="0" aria-label="Ir para a página">
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script>
+  //páginas do livro pela ordem; a primeira e a última são as capas duras;
+  //para trocar por outras, basta mudar os nomes dos ficheiros da pasta livro;
+  //páginas do livro pela ordem (livro/01.jpg a livro/20.jpg); a primeira e a última são as capas duras;
+  const paginas = [];
+  for (let n = 1; n <= 20; n++) paginas.push('livro/' + String(n).padStart(2, '0') + '.jpg');
+
+  //cria uma folha para cada página; a contracapa fica preta;
+  const livro = document.getElementById('livro');
+  paginas.forEach((src, i) => {
+    const p = document.createElement('div');
+    p.className = 'pagina';
+    if (i === 0 || i === paginas.length - 1) p.dataset.density = 'hard';
+    p.innerHTML = `<img src="${src}" alt="Página ${i + 1}">`;
+    livro.append(p);
+  });
+
+  //a biblioteca page-flip faz as folhas dobrarem como papel quando se viram;
+  //tamanho da página: o maior que cabe na zona, com a proporção das páginas dela (440 x 622);
+  const zona = document.querySelector('.zona');
+  const umaPagina = innerWidth < 700;
+  const altura = zona.clientHeight - 20;
+  const largura = (zona.clientWidth - (umaPagina ? 16 : 140)) / (umaPagina ? 1 : 2);
+  const pw = Math.floor(Math.min(largura, altura * 440 / 622));
+  const ph = Math.floor(pw * 622 / 440);
+  livro.style.width = (umaPagina ? pw : pw * 2) + 'px';
+  livro.style.height = ph + 'px';
+
+  const flip = new St.PageFlip(livro, {
+    width: pw,
+    height: ph,
+    size: 'fixed',
+    usePortrait: umaPagina,
+    showCover: true,
+    maxShadowOpacity: 0.6,
+    mobileScrollSupport: false
+  });
+  flip.loadFromHTML(document.querySelectorAll('.pagina'));
+
+  const total = paginas.length;
+  const contador = document.getElementById('contador');
+  const progresso = document.getElementById('progresso');
+  progresso.max = total - 1;
+
+  //mostra "2-3 / 26" quando o livro está aberto, como no leitor dela;
+  function atualizar() {
+    const i = flip.getCurrentPageIndex();
+    const duas = flip.getOrientation() === 'landscape' && i > 0 && i < total - 1;
+    contador.textContent = (duas ? (i + 1) + '-' + (i + 2) : (i + 1)) + ' / ' + total;
+    progresso.value = i;
+    document.getElementById('ant').disabled = i === 0;
+    document.getElementById('seg').disabled = i >= total - (duas ? 2 : 1);
+  }
+  //guarda a página aberta no endereço (#p=6), para não voltar ao início se o ecrã rodar ou a página recarregar;
+  flip.on('flip', () => { atualizar(); history.replaceState(null, '', '#p=' + flip.getCurrentPageIndex()); });
+  const guardada = +(location.hash.match(/p=(\d+)/) || [])[1];
+  if (guardada > 0 && guardada < total) flip.turnToPage(guardada);
+  flip.on('changeOrientation', atualizar);
+  atualizar();
+
+  document.getElementById('seg').addEventListener('click', () => flip.flipNext());
+  document.getElementById('ant').addEventListener('click', () => flip.flipPrev());
+  progresso.addEventListener('change', () => flip.turnToPage(+progresso.value));
+
+  //ao mudar o tamanho da janela, recarrega para o livro voltar a caber;
+  let antes = innerWidth;
+  addEventListener('resize', () => { if (Math.abs(innerWidth - antes) > 80) location.reload(); });
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') flip.flipNext();
+    if (e.key === 'ArrowLeft') flip.flipPrev();
+  });
+</script>
+</body>
+</html>

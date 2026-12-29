@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>z0mbifi3d · sobre mim</title>
+<style>
+  /* fundo de veludo roxo com ankhs a repetir, como os perfis góticos de 2006; */
+  body {
+    margin: 0;
+    background: #2a1036 url(fundo-ankh.jpg) 0 0 / 260px repeat;
+    color: #ddd;
+    font: 11px/1.45 Verdana, Arial, sans-serif;
+  }
+  a { color: #fff; font-weight: bold; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* barra preta de cima com o nome do site e os links; */
+  .topo { background: #000; border-bottom: 1px solid #333; }
+  .topo div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; max-width: 800px; margin: 0 auto; padding: 8px; }
+  .topo b { color: #fff; font-size: 15px; }
+  .topo nav a { margin-left: 10px; font-weight: normal; color: #bbb; }
+  .topo nav a:hover { color: #fff; }
+
+  /* duas colunas como no MySpace: 300px à esquerda, o resto à direita; */
+  .perfil { display: grid; grid-template-columns: 300px 1fr; gap: 14px; max-width: 800px; margin: 14px auto; padding: 0 8px; }
+  @media (max-width: 760px) { .perfil { grid-template-columns: 1fr; } }
+
+  /* caixa preta com borda de pontos brancos, a peça base do perfil; */
+  .caixa { margin-bottom: 14px; padding: 6px 8px; background: #000; border: 2px dotted #cfcfcf; }
+  .caixa h2 { margin: 0 0 6px; color: #fff; font-size: 12px; }
+  .caixa table { width: 100%; border-collapse: collapse; }
+  .caixa td { padding: 3px 0; vertical-align: top; }
+  .caixa td:first-child { width: 80px; color: #fff; font-weight: bold; }
+
+  .nome { margin: 0 0 6px; color: #fff; font-size: 15px; }
+  .dados { display: grid; grid-template-columns: 130px 1fr; gap: 10px; }
+  .dados p { margin: 0 0 8px; }
+
+  /* sítio para uma foto dela; */
+  .foto { display: grid; place-items: center; background: #1a1a1a; border: 1px solid #444; color: #777; font-size: 10px; }
+
+  /* caixa de contacto com o ornamento gótico ao meio; */
+  .contacto { display: grid; grid-template-columns: 1fr 150px 1fr; align-items: center; }
+  .contacto img { width: 150px; display: block; }
+  .contacto a { display: block; padding: 3px 0; font-family: "Times New Roman", serif; font-size: 13px; font-weight: normal; color: #ddd; }
+  .contacto div:last-child a { text-align: right; }
+
+  /* título grande em letra fina roxa, como o "Welcome, I've been expecting you"; */
+  .boasvindas { padding: 0; }
+  .boasvindas h1 { margin: 0; padding: 8px 0 0; color: #8f78b8; font: 36px/1.1 "Times New Roman", serif; text-align: center; }
+  .boasvindas .foto { height: 330px; margin: 6px 10px; border: 0; background: #050505; }
+  .boasvindas p { margin: 0; padding: 0 0 10px; color: #8f78b8; font: 36px/1.1 "Times New Roman", serif; text-align: center; }
+
+  .lista p { margin: 0; padding: 4px 0; border-bottom: 1px dotted #555; }
+  .lista p:last-child { border: 0; }
+  .blurbs b { color: #fff; }
+  .blurbs p { margin: 2px 0 10px; color: #b9b9b9; }
+
+  /* friend space: as secções do site aparecem como os amigos do top 8; */
+  .amigos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 8px; text-align: center; }
+  .amigos .foto { aspect-ratio: 1; margin-bottom: 3px; }
+  @media (max-width: 420px) { .amigos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* formulário de comentário que manda a mensagem para o email dela; */
+  form { display: grid; gap: 6px; }
+  input, textarea { width: 100%; box-sizing: border-box; padding: 4px; background: #111; color: #fff; border: 1px solid #555; font: 16px Verdana, sans-serif; }
+  textarea { min-height: 90px; }
+  button { justify-self: start; padding: 3px 14px; background: #333; color: #fff; border: 1px solid #777; font: bold 11px Verdana, sans-serif; cursor: pointer; }
+
+  .rodape { max-width: 800px; margin: 0 auto 20px; padding: 8px; color: #999; font-size: 10px; text-align: center; }
+  .rodape a { color: #bbb; font-weight: normal; }
+</style>
+</head>
+<body>
+
+<div class="topo"><div>
+  <b>z0mbifi3d.space</b>
+  <nav><a href="index.html">Início</a><a href="perfil.html">Sobre mim</a><a href="portefolio.html">Portefólio</a><a href="#mensagem">Mensagem</a></nav>
+</div></div>
+
+<div class="perfil">
+
+  <!-- coluna da esquerda; -->
+  <div>
+    <div class="caixa">
+      <h1 class="nome">z0mbifi3d</h1>
+      <div class="dados">
+        <div class="foto" style="height:150px">foto dela</div>
+        <div>
+          <p>"let me cut you open"</p>
+          <p>Feminino<br>?? anos</p>
+          <p>Covilhã<br>Portugal</p>
+          <p>Último login: 29/12/2026</p>
+        </div>
+      </div>
+      <a href="portefolio.html">Ver mais fotos</a>
+    </div>
+
+    <div class="caixa contacto">
+      <div><a href="#mensagem">Email</a><a href="https://www.instagram.com/z0mbifi3d.ttt">Seguir</a><a href="#mensagem">Mensagem</a><a href="#mensagem">Marcar</a></div>
+      <img src="ornamento.jpg" alt="">
+      <div><a href="portefolio.html">Portefólio</a><a href="index.html">Urso</a><a href="https://www.instagram.com/z0mbifi3d.ttt">Insta</a></div>
+    </div>
+
+    <div class="caixa">
+      <h2>URL do Space:</h2>
+      http://www.z0mbifi3d.space/
+    </div>
+
+    <div class="caixa">
+      <h2>Interesses da z0mbifi3d</h2>
+      <table>
+        <tr><td>Geral</td><td>Tatuagem, flashes, desenho</td></tr>
+        <tr><td>Estilos</td><td>Freehand, ornamental, spikey</td></tr>
+        <tr><td>Música</td><td>a preencher</td></tr>
+        <tr><td>Filmes</td><td>a preencher</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- coluna da direita; -->
+  <div>
+    <div class="caixa boasvindas">
+      <h1>Bem-vindo. Estava</h1>
+      <div class="foto">foto dela (fundo preto)</div>
+      <p>à tua espera…</p>
+    </div>
+
+    <div class="caixa lista">
+      <p><b style="color:#fff">Último post da z0mbifi3d</b> [<a href="portefolio.html">Subscrever</a>]</p>
+      <p>Flashes de Halloween (<a href="portefolio.html">ver mais</a>)</p>
+      <p><a href="portefolio.html">[Ver todos os posts]</a></p>
+    </div>
+
+    <div class="caixa blurbs">
+      <h2>Blurbs da z0mbifi3d</h2>
+      <b>Sobre mim:</b>
+      <p>Texto dela: quem é, há quanto tempo tatua e onde está o estúdio.</p>
+      <b>Quem gostava de conhecer:</b>
+      <p>Toda a gente que quer uma tattoo.</p>
+    </div>
+
+    <div class="caixa">
+      <h2>Friend Space da z0mbifi3d</h2>
+      z0mbifi3d tem <b style="color:#fff">666</b> amigos.
+      <div class="amigos">
+        <a href="portefolio.html"><div class="foto">imagem</div>Portefólio</a>
+        <a href="index.html"><div class="foto">imagem</div>Urso</a>
+        <a href="#mensagem"><div class="foto">imagem</div>Marcações</a>
+      </div>
+    </div>
+
+    <div class="caixa" id="mensagem">
+      <h2>Deixa uma mensagem à z0mbifi3d</h2>
+      <form id="form">
+        <input id="nome" placeholder="Nome" required>
+        <input id="email" type="email" placeholder="Email" required>
+        <textarea id="texto" placeholder="Que tatuagem queres? Tamanho, sítio do corpo, ideia…" required></textarea>
+        <button>Enviar</button>
+        <span id="aviso"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="rodape">
+  <a href="index.html">Início</a> | <a href="portefolio.html">Portefólio</a><br>
+  © 2026 z0mbifi3d · Website made by <a href="https://github.com/MiguelOO00">Miguel Gonçalves</a>
+</div>
+
+<script>
+  //email da cliente, para onde vão as mensagens;
+  const EMAIL = 'email@da-cliente.pt';
+
+  //o site não tem servidor, por isso abre o programa de email de quem escreve, já com a mensagem;
+  document.getElementById('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const nome = document.getElementById('nome').value;
+    const de = document.getElementById('email').value;
+    const texto = document.getElementById('texto').value;
+    location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Mensagem do site de ' + nome) +
+      '&body=' + encodeURIComponent(texto + '\n\n' + nome + ' (' + de + ')');
+    document.getElementById('aviso').textContent = ' Se o email não abriu, escreve para ' + EMAIL;
+  });
+</script>
+</body>
+</html>
